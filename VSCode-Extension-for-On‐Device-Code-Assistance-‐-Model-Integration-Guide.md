@@ -157,15 +157,15 @@ Below is a brief explanation of the backend code, illustrating its flow, key fea
 ```
 </details>
 
-2. Setting Up the HTTP Server, The program initializes an HTTP server using the httplib library and sets up various API endpoints to handle incoming requests like /api/health(GET Request),  /api/generate(POST Request) and /api/generate_stream (POST Request).
+2. Setting Up the HTTP Server: The program initializes an HTTP server using the httplib library and sets up various API endpoints to handle incoming requests like /api/health(GET Request),  /api/generate(POST Request) and /api/generate_stream (POST Request).
 
 3. The /api/generate_stream ensures that real-time text can be sent to the client as it's generated. It resets the dialog and processes the query in chunks using a callback function. The response is streamed piece by piece to the client instead of waiting for the full response.
 
-4. Handling Client Cancellations, If the client cancels a request mid-way, the server detects it and gracefully stops sending data.
+4. Handling Client Cancellations: If the client cancels a request mid-way, the server detects it and gracefully stops sending data.
 
 ---
 
-Several functions from the Genie library are used to manage the lifecycle of a dialog system. Here's a brief explanation of Genie library functions we used:
+Several functions from the Genie library are used to manage the lifecycle of the dialog. Here's a brief explanation of Genie library functions we used:
 
 1. **GenieDialogConfig_createFromJson**: Creates a dialog configuration object from a JSON string. The configuration defines parameters and behaviors for the dialog system.
 
@@ -209,7 +209,7 @@ To check the connection manually, use the `Check Connection` button located on t
 |-----------------|-----------------------------------------------------------------------------|
 | Code Generation | Generates code based on the request you made in the query.                  |
 | Code Refactor   | Refactors the existing code to improve its structure and readability.       |
-| Test Expert     | Generates comprehensive test cases for the code, covering edge cases and more. |
+| Test Expert     | Generates test cases for the code, covering edge cases and more. |
 | Code Debugger   | Identifies issues or potential errors in the code and suggests fixes.       |
   
 3. Prepare Input: For the code generation profile, provide a simple query describing the code you want to generate. For other profiles, input the code you want to refactor, debug, or generate test cases for. 
@@ -229,7 +229,7 @@ For a clearer understanding of this process, refer to the GIF below, which demon
 
 # 4. Adding New Models to QAIRT Code Extension
 
-The following steps guide you through integrating new AI models into the QAIRT Code Completion extension.
+The following steps guide you through integrating new AI models into the QAIRT Code Extension.
 
 ## Prerequisites
 - Visual Studio 2022: Install Visual Studio 2022. Add the necessary Arm64 components while installing.
@@ -306,7 +306,7 @@ For example:
 
 ### 3.1 Clone Repository
 ```bash
-git clone https://github.qualcomm.com/WoSComputeAI/wos-qualcomm-ai-plugins
+git clone https://github.com/quic/wos-ai-plugins.git
 ```
 
 ### 3.2 Backend Updates (C++)
