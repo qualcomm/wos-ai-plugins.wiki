@@ -83,10 +83,9 @@ In our extension, all models run on the NPU, which consumes less power than the 
 <img src="https://github.com/quic/wos-ai-plugins/blob/main/plugins/vscode/qairt-code-gen/media/VSCode_pip_v2.png?raw=true" alt="VSCode_pipeline" width="800"/>
 
 ## 2.1 Understanding the Backend: Code Flow, and Genie SDK Integration
+QAIRT Code utilizes Qualcomm's Gen AI Inference Extensions (GENIE) to run large language models directly on edge devices ensuring fast response times and data privacy. 
 
 Below is a brief explanation of the backend code, illustrating its flow, key features, and how we are utilizing the Genie SDK to run the language models.
-
-QAIRT Code utilizes Qualcomm's Gen AI Inference Extensions (GENIE) to run large language models directly on edge devices ensuring fast response times and data privacy. AI models are converted into optimized .bin files specifically designed for Qualcomm chips. 
 
 1. The program begins by reading the model configuration file in JSON format. It utilizes **GenieDialogConfig_createFromJson** to generate a dialog configuration from this JSON. To create a dialog for a model, a configuration file similar to the one below is required:
 
@@ -163,6 +162,8 @@ QAIRT Code utilizes Qualcomm's Gen AI Inference Extensions (GENIE) to run large 
 3. The /api/generate_stream ensures that real-time text can be sent to the client as it's generated. It resets the dialog and processes the query in chunks using a callback function. The response is streamed piece by piece to the client instead of waiting for the full response.
 
 4. Handling Client Cancellations, If the client cancels a request mid-way, the server detects it and gracefully stops sending data.
+
+---
 
 Several functions from the Genie library are used to manage the lifecycle of a dialog system. Here's a brief explanation of Genie library functions we used:
 
