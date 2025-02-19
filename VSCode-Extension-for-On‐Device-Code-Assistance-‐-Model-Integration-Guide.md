@@ -175,14 +175,15 @@ Several functions from the Genie library are used to manage the lifecycle of the
 
 4. **GenieDialog_query**: Sends the user's input to the dialog system and retrieves a response. 
 
-[Genie Image 1]
+
+<img src="https://github.com/quic/wos-ai-plugins/blob/main/plugins/vscode/qairt-code-gen/media/genie_img1.png?raw=true" alt="model_folder" width="400"/>
 
 5. **GenieDialog_free**: Releases the resources allocated for the dialog instance, ensuring efficient memory management.
 
 6. **GenieDialogConfig_free**: Releases the resources allocated for the dialog configuration object.
 
-[Genie Image 2]
 
+<img src="https://github.com/quic/wos-ai-plugins/blob/main/plugins/vscode/qairt-code-gen/media/Genie_flow.png?raw=true" alt="model_folder" width="700"/>
 
 
 
