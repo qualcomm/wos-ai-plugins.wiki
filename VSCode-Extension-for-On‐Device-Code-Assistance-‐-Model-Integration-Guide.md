@@ -78,11 +78,112 @@ With our VSCode extension, users can use the state-of-the-art Large Language Mod
 
 The workflow of the extension is as shown in the image. Users can select models and submit queries through the extension's front end, which communicates with C++ backend via HTTP API. The backend then connects to the GENIE SDK, enabling large language models to run directly on edge devices.
 
-QAIRT Code utilizes Qualcomm's Gen AI Inference Extensions (GENIE) to run large language models directly on edge devices ensuring fast response times and data privacy. AI models are converted into optimized .bin files specifically designed for Qualcomm chips. 
-
 In our extension, all models run on the NPU, which consumes less power than the CPU. This allows us to utilize powerful LLMs on-device without worrying about battery drain.
 
-<img src="https://github.com/quic/wos-ai-plugins/blob/main/plugins/vscode/qairt-code-gen/media/VSCode_plugin_pip.png?raw=true" alt="VSCode_pipeline" width="800"/>
+<img src="https://github.com/quic/wos-ai-plugins/blob/main/plugins/vscode/qairt-code-gen/media/VSCode_pip_v2.png?raw=true" alt="VSCode_pipeline" width="800"/>
+
+## 2.1 Understanding the Backend: Code Flow, and Genie SDK Integration
+
+Below is a brief explanation of the backend code, illustrating its flow, key features, and how we are utilizing the Genie SDK to run the language models.
+
+QAIRT Code utilizes Qualcomm's Gen AI Inference Extensions (GENIE) to run large language models directly on edge devices ensuring fast response times and data privacy. AI models are converted into optimized .bin files specifically designed for Qualcomm chips. 
+
+1. The program begins by reading the model configuration file in JSON format. It utilizes **GenieDialogConfig_createFromJson** to generate a dialog configuration from this JSON. To create a dialog for a model, a configuration file similar to the one below is required:
+
+<details>
+  <summary>Click to expand JSON</summary>
+
+```json
+
+{
+    "dialog": {
+        "version": 1,
+        "type": "basic",
+        "context": {
+            "version": 1,
+            "size": 4096,
+            "n-vocab": 128256,
+            "bos-token": 128006,
+            "eos-token": 128009
+        },
+        "sampler": {
+            "version": 1,
+            "seed": 42,
+            "temp": 0.8,
+            "top-k": 40,
+            "top-p": 0.95
+        },
+        "tokenizer": {
+            "version": 1,
+            "path": "models/llama-v3p1/tokenizer.json"
+        },
+        "engine": {
+            "version": 1,
+            "n-threads": 3,
+            "backend": {
+                "version": 1,
+                "type": "QnnHtp",
+                "QnnHtp": {
+                    "version": 1,
+                    "use-mmap": false,
+                    "spill-fill-bufsize": 320000000,
+                    "mmap-budget": 0,
+            	    "rope-theta":500000,
+                    "poll": false,
+                    "pos-id-dim": 64,
+                    "cpu-mask": "0xe0",
+                    "kv-dim": 128,
+                    "allow-async-init": false
+                },
+                "extensions": "configs/htp_backend_ext_config.json"
+            },
+            "model": {
+                "version": 1,
+                "type": "binary",
+                "binary": {
+                    "version": 1,
+                    "ctx-bins": [
+                        "models/llama-v3p1/8B-FT/weight_sharing_model_1_of_5.serialized.bin",
+                        "models/llama-v3p1/8B-FT/weight_sharing_model_2_of_5.serialized.bin",
+                        "models/llama-v3p1/8B-FT/weight_sharing_model_3_of_5.serialized.bin",
+                        "models/llama-v3p1/8B-FT/weight_sharing_model_4_of_5.serialized.bin",
+                        "models/llama-v3p1/8B-FT/weight_sharing_model_5_of_5.serialized.bin"
+                    ]               
+         	}
+            }
+        }
+    }
+}
+
+```
+</details>
+
+2. Setting Up the HTTP Server, The program initializes an HTTP server using the httplib library and sets up various API endpoints to handle incoming requests like /api/health(GET Request),  /api/generate(POST Request) and /api/generate_stream (POST Request).
+
+3. The /api/generate_stream ensures that real-time text can be sent to the client as it's generated. It resets the dialog and processes the query in chunks using a callback function. The response is streamed piece by piece to the client instead of waiting for the full response.
+
+4. Handling Client Cancellations, If the client cancels a request mid-way, the server detects it and gracefully stops sending data.
+
+Several functions from the Genie library are used to manage the lifecycle of a dialog system. Here's a brief explanation of Genie library functions we used:
+
+1. **GenieDialogConfig_createFromJson**: Creates a dialog configuration object from a JSON string. The configuration defines parameters and behaviors for the dialog system.
+
+2. **GenieDialog_create**: Initializes a new dialog instance using the created configuration. 
+
+3. **GenieDialog_reset**:  Resets the dialog to its initial state, clearing any previous context. It's essential to ensure that each user query is handled independently.
+
+4. **GenieDialog_query**: Sends the user's input to the dialog system and retrieves a response. 
+
+[Genie Image 1]
+
+5. **GenieDialog_free**: Releases the resources allocated for the dialog instance, ensuring efficient memory management.
+
+6. **GenieDialogConfig_free**: Releases the resources allocated for the dialog configuration object.
+
+[Genie Image 2]
+
+
+
 
 ---
 
